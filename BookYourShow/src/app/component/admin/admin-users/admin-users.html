@@ -1,0 +1,243 @@
+<app-admin-navbar></app-admin-navbar>
+
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">
+        <i class="fas fa-users text-purple-600 mr-3"></i>
+        User Management
+      </h1>
+      <p class="text-gray-600">View, edit, and manage registered users</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="statistics-card blue">
+        <div class="statistics-number">{{ totalUsers }}</div>
+        <div class="statistics-label">Total Users</div>
+        <i class="fas fa-users statistics-icon"></i>
+      </div>
+      
+      <div class="statistics-card green">
+        <div class="statistics-number">{{ regularUsers }}</div>
+        <div class="statistics-label">Regular Users</div>
+        <i class="fas fa-user statistics-icon"></i>
+      </div>
+      
+      <div class="statistics-card purple">
+        <div class="statistics-number">{{ adminUsers }}</div>
+        <div class="statistics-label">Admin Users</div>
+        <i class="fas fa-user-shield statistics-icon"></i>
+      </div>
+      
+      <div class="statistics-card orange">
+        <div class="statistics-number">{{ recentUsers }}</div>
+        <div class="statistics-label">Recent Users</div>
+        <i class="fas fa-user-plus statistics-icon"></i>
+      </div>
+    </div>
+
+    <!-- Search Bar and Add User Button -->
+    <div class="card mb-6">
+      <div class="card-body">
+        <div class="flex items-center gap-4">
+          <div class="form-group" style="flex:1; margin-bottom:0;">
+            <label class="form-label">Search Users</label>
+            <input class="form-input search-input" type="text" [(ngModel)]="searchTerm" (input)="onSearchChange()" placeholder="Search by name, email, phone, or username..." />
+          </div>
+          <button class="btn btn-secondary" (click)="clearSearch()">
+            <i class="fas fa-times"></i>
+            Clear
+          </button>
+          <button class="btn btn-primary" (click)="showAddUserForm()" *ngIf="!showAddForm">
+            <i class="fas fa-plus"></i>
+            Add User
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div *ngIf="loading" class="text-center py-8">
+      <div class="inline-flex items-center">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mr-3"></div>
+        <span class="text-gray-600">Loading users...</span>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
+      <div class="flex items-center">
+        <i class="fas fa-exclamation-triangle mr-2"></i>
+        {{ errorMessage }}
+      </div>
+    </div>
+
+    <!-- Add User Form -->
+    <div class="card mb-6" *ngIf="showAddForm">
+      <div class="card-body">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">
+          <i class="fas fa-user-plus text-green-600 mr-2"></i>
+          Add New User
+        </h3>
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div class="form-group">
+            <label class="form-label">Name *</label>
+            <input class="form-input" type="text" [(ngModel)]="newUser.name" placeholder="Enter full name" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email *</label>
+            <input class="form-input" type="email" [(ngModel)]="newUser.email" placeholder="Enter email address" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone *</label>
+            <input class="form-input" type="tel" [(ngModel)]="newUser.phone" placeholder="Enter phone number" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password *</label>
+            <input class="form-input" type="password" [(ngModel)]="newUser.password" placeholder="Enter password" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input class="form-input" type="text" [(ngModel)]="newUser.username" placeholder="Enter username" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Role</label>
+            <select class="form-input" [(ngModel)]="newUser.role">
+              <option value="USER">Regular User</option>
+              <option value="ADMIN">Admin User</option>
+            </select>
+          </div>
+          <div class="form-group col-span-2">
+            <label class="form-label">Avatar URL</label>
+            <input class="form-input" type="url" [(ngModel)]="newUser.avatar" placeholder="Enter avatar image URL" />
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button class="btn btn-primary" (click)="addUser()" [disabled]="loading">
+            <i class="fas fa-save"></i>
+            <span *ngIf="!loading">Add User</span>
+            <span *ngIf="loading">Adding...</span>
+          </button>
+          <button class="btn btn-secondary" (click)="cancelAddUser()">
+            <i class="fas fa-times"></i>
+            Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Users Grid -->
+    <div *ngIf="!loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="card user-card" *ngFor="let user of filteredUsers">
+        <div class="card-body">
+          <div *ngIf="editingId !== user.id; else editForm">
+            <!-- Display Mode -->
+            <div class="mb-4">
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-lg font-semibold text-gray-800">{{ user.name }}</h3>
+                <span class="text-xs px-2 py-1 rounded" 
+                      [class]="user.role === 'ADMIN' ? 'bg-purple-100 text-purple-600' : 'bg-green-100 text-green-600'">
+                  <i [class]="user.role === 'ADMIN' ? 'fas fa-user-shield' : 'fas fa-user'" class="mr-1"></i>
+                  {{ user.role }}
+                </span>
+              </div>
+              
+              <div class="space-y-2 text-sm text-gray-600">
+                <div class="flex items-center">
+                  <i class="fas fa-envelope mr-2 text-blue-500"></i>
+                  <span>{{ user.email }}</span>
+                </div>
+                
+                <div class="flex items-center">
+                  <i class="fas fa-phone mr-2 text-green-500"></i>
+                  <span>{{ user.phone }}</span>
+                </div>
+                
+                <div *ngIf="user.username" class="flex items-center">
+                  <i class="fas fa-at mr-2 text-purple-500"></i>
+                  <span>{{ user.username }}</span>
+                </div>
+                
+                <div *ngIf="user.avatar" class="flex items-center">
+                  <i class="fas fa-image mr-2 text-orange-500"></i>
+                  <span class="truncate">{{ user.avatar }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center justify-between">
+              <div class="flex gap-2">
+                <button class="btn btn-secondary btn-sm" (click)="startEdit(user)">
+                  <i class="fas fa-pen"></i>
+                  Edit
+                </button>
+                <button class="btn btn-error btn-sm" (click)="deleteUser(user.id!)">
+                  <i class="fas fa-trash"></i>
+                  Delete
+                </button>
+              </div>
+              <button class="btn btn-sm" 
+                      [class]="user.role === 'ADMIN' ? 'btn-warning' : 'btn-info'"
+                      (click)="toggleUserRole(user)">
+                <i [class]="user.role === 'ADMIN' ? 'fas fa-user-minus' : 'fas fa-user-plus'"></i>
+                {{ user.role === 'ADMIN' ? 'Demote' : 'Promote' }}
+              </button>
+            </div>
+          </div>
+
+          <ng-template #editForm>
+            <!-- Edit Mode -->
+            <div class="space-y-3">
+              <div class="grid grid-cols-2 gap-2">
+                <input class="form-input text-sm" type="text" [(ngModel)]="editUserData.name" placeholder="Name" />
+                <input class="form-input text-sm" type="email" [(ngModel)]="editUserData.email" placeholder="Email" />
+              </div>
+              
+              <div class="grid grid-cols-2 gap-2">
+                <input class="form-input text-sm" type="tel" [(ngModel)]="editUserData.phone" placeholder="Phone" />
+                <input class="form-input text-sm" type="text" [(ngModel)]="editUserData.username" placeholder="Username" />
+              </div>
+              
+              <div class="grid grid-cols-2 gap-2">
+                <input class="form-input text-sm" type="password" [(ngModel)]="editUserData.password" placeholder="Password" />
+                <select class="form-input text-sm" [(ngModel)]="editUserData.role">
+                  <option value="USER">Regular User</option>
+                  <option value="ADMIN">Admin User</option>
+                </select>
+              </div>
+              
+              <div class="grid grid-cols-1 gap-2">
+                <input class="form-input text-sm" type="url" [(ngModel)]="editUserData.avatar" placeholder="Avatar URL" />
+              </div>
+            </div>
+
+            <!-- Edit Action Buttons -->
+            <div class="flex items-center justify-end gap-2 mt-4">
+              <button class="btn btn-primary btn-sm" (click)="saveEdit()" [disabled]="loading">
+                <i class="fas fa-save"></i>
+                <span *ngIf="!loading">Save</span>
+                <span *ngIf="loading">Saving...</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" (click)="cancelEdit()">
+                <i class="fas fa-times"></i>
+                Cancel
+              </button>
+            </div>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && filteredUsers.length === 0" class="text-center py-12">
+      <div class="text-gray-400 mb-4">
+        <i class="fas fa-users text-6xl"></i>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-600 mb-2">No Users Found</h3>
+      <p class="text-gray-500" *ngIf="searchTerm">No users match your search criteria.</p>
+      <p class="text-gray-500" *ngIf="!searchTerm">No users have been registered yet.</p>
+    </div>
+  </div>
+</div>

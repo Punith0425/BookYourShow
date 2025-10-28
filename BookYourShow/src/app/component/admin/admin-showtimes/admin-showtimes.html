@@ -1,0 +1,257 @@
+<app-admin-navbar></app-admin-navbar>
+
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">
+        <i class="fas fa-clock text-purple-600 mr-3"></i>
+        Showtime Management
+      </h1>
+      <p class="text-gray-600">Add, edit, and manage movie showtimes in your theaters</p>
+    </div>
+
+    <!-- Add Showtime Form -->
+    <div class="card mb-8">
+      <div class="card-body">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="form-group">
+            <label class="form-label">Movie *</label>
+            <select class="form-input" [(ngModel)]="selectedMovieId" required>
+              <option value="">Select Movie</option>
+              <option *ngFor="let movie of movies" [value]="movie.id">
+                {{ movie.name || movie.title }} ({{ movie.duration }})
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Theater *</label>
+            <select class="form-input" [(ngModel)]="selectedTheaterId" required>
+              <option value="">Select Theater</option>
+              <option *ngFor="let theater of theaters" [value]="theater.id">
+                {{ theater.name }} - {{ theater.location }}
+              </option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Show Time *</label>
+            <input class="form-input" type="datetime-local" [(ngModel)]="newShowtime.showTime" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">End Time</label>
+            <input class="form-input" type="datetime-local" [(ngModel)]="newShowtime.endTime" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Screen Number *</label>
+            <input class="form-input" type="number" [(ngModel)]="newShowtime.screenNumber" 
+                   placeholder="e.g., 1" min="1" max="20" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Seats *</label>
+            <input class="form-input" type="number" [(ngModel)]="newShowtime.totalSeats" 
+                   placeholder="e.g., 150" min="1" max="500" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Available Seats</label>
+            <input class="form-input" type="number" [(ngModel)]="newShowtime.availableSeats" 
+                   placeholder="e.g., 120" min="0" [max]="newShowtime.totalSeats || 100" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Price (₹) *</label>
+            <input class="form-input" type="number" [(ngModel)]="newShowtime.price" 
+                   placeholder="e.g., 350" min="0" step="0.01" required />
+          </div>
+        </div>
+        <div class="flex justify-end mt-4">
+          <button class="btn btn-primary" (click)="addShowtime()">
+            <i class="fas fa-plus"></i>
+            Add Showtime
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="card mb-6">
+      <div class="card-body">
+        <div class="flex gap-4 items-center">
+          <div class="flex-1">
+            <input class="form-input" type="text" [(ngModel)]="search" 
+                   placeholder="Search by movie, theater, screen, or price..." />
+          </div>
+          <div class="text-sm text-gray-600">
+            {{ filteredShowtimes.length }} showtime(s) found
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div *ngIf="loading" class="text-center py-8">
+      <div class="inline-flex items-center">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600 mr-3"></div>
+        <span class="text-gray-600">Loading showtimes...</span>
+      </div>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
+      <div class="flex items-center">
+        <i class="fas fa-exclamation-triangle mr-2"></i>
+        {{ errorMessage }}
+      </div>
+    </div>
+
+    <!-- Showtime List -->
+    <div *ngIf="!loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="showtime-card" *ngFor="let showtime of filteredShowtimes">
+        <div class="card-body">
+          <div *ngIf="editingId !== showtime.id; else editForm">
+            <!-- Showtime Display -->
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex-1">
+                <h3 class="text-lg font-semibold text-gray-800 mb-1">
+                  {{ getMovieName(showtime.movie.id!) }}
+                </h3>
+                <p class="text-sm text-gray-600 mb-2">
+                  <i class="fas fa-building mr-1"></i>
+                  {{ getTheaterName(showtime.theater.id!) }}
+                </p>
+                <div class="flex items-center text-sm text-gray-500 mb-2">
+                  <i class="fas fa-tv mr-1"></i>
+                  Screen {{ showtime.screenNumber }}
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-2xl font-bold text-purple-600">
+                  ₹{{ showtime.price }}
+                </div>
+                <div class="text-xs text-gray-500">per ticket</div>
+              </div>
+            </div>
+
+            <!-- Showtime Details -->
+            <div class="space-y-2 mb-4">
+              <div class="flex items-center text-sm">
+                <i class="fas fa-clock text-blue-500 mr-2 w-4"></i>
+                <span class="font-medium">Show Time:</span>
+                <span class="ml-2">{{ formatDateTime(showtime.showTime) }}</span>
+              </div>
+              <div *ngIf="showtime.endTime" class="flex items-center text-sm">
+                <i class="fas fa-stop-circle text-red-500 mr-2 w-4"></i>
+                <span class="font-medium">End Time:</span>
+                <span class="ml-2">{{ formatDateTime(showtime.endTime) }}</span>
+              </div>
+              <div class="flex items-center text-sm">
+                <i class="fas fa-chair text-green-500 mr-2 w-4"></i>
+                <span class="font-medium">Seats:</span>
+                <span class="ml-2">{{ showtime.availableSeats }}/{{ showtime.totalSeats }} available</span>
+              </div>
+            </div>
+
+            <!-- Seat Availability Bar -->
+            <div class="mb-4">
+              <div class="flex justify-between text-xs text-gray-600 mb-1">
+                <span>Seat Availability</span>
+                <span>{{ Math.round((showtime.availableSeats! / showtime.totalSeats!) * 100) }}%</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-green-500 h-2 rounded-full" 
+                     [style.width.%]="(showtime.availableSeats! / showtime.totalSeats!) * 100"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Edit Form -->
+          <ng-template #editForm>
+            <div class="space-y-3">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="form-label text-xs">Movie</label>
+                  <select class="form-input text-sm" [(ngModel)]="editSelectedMovieId">
+                    <option value="">Select Movie</option>
+                    <option *ngFor="let movie of movies" [value]="movie.id">
+                      {{ movie.name || movie.title }}
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label text-xs">Theater</label>
+                  <select class="form-input text-sm" [(ngModel)]="editSelectedTheaterId">
+                    <option value="">Select Theater</option>
+                    <option *ngFor="let theater of theaters" [value]="theater.id">
+                      {{ theater.name }}
+                    </option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label text-xs">Show Time</label>
+                  <input class="form-input text-sm" type="datetime-local" [(ngModel)]="editShowtimeData.showTime" />
+                </div>
+                <div>
+                  <label class="form-label text-xs">End Time</label>
+                  <input class="form-input text-sm" type="datetime-local" [(ngModel)]="editShowtimeData.endTime" />
+                </div>
+                <div>
+                  <label class="form-label text-xs">Screen</label>
+                  <input class="form-input text-sm" type="number" [(ngModel)]="editShowtimeData.screenNumber" min="1" />
+                </div>
+                <div>
+                  <label class="form-label text-xs">Total Seats</label>
+                  <input class="form-input text-sm" type="number" [(ngModel)]="editShowtimeData.totalSeats" min="1" />
+                </div>
+                <div>
+                  <label class="form-label text-xs">Available Seats</label>
+                  <input class="form-input text-sm" type="number" [(ngModel)]="editShowtimeData.availableSeats" min="0" />
+                </div>
+                <div>
+                  <label class="form-label text-xs">Price (₹)</label>
+                  <input class="form-input text-sm" type="number" [(ngModel)]="editShowtimeData.price" min="0" step="0.01" />
+                </div>
+              </div>
+            </div>
+          </ng-template>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+            <div class="text-xs text-gray-500">
+              ID: {{ showtime.id }}
+            </div>
+            <div class="flex gap-2" *ngIf="editingId !== showtime.id; else editingActions">
+              <button class="btn btn-secondary btn-sm" (click)="startEdit(showtime)">
+                <i class="fas fa-pen"></i>
+                Edit
+              </button>
+              <button class="btn btn-error btn-sm" (click)="deleteShowtime(showtime.id!)" *ngIf="showtime.id">
+                <i class="fas fa-trash"></i>
+                Delete
+              </button>
+            </div>
+            <ng-template #editingActions>
+              <div class="flex gap-2">
+                <button class="btn btn-primary btn-sm" (click)="saveEdit(showtime)">
+                  <i class="fas fa-save"></i>
+                  Save
+                </button>
+                <button class="btn btn-secondary btn-sm" (click)="cancelEdit()">
+                  <i class="fas fa-times"></i>
+                  Cancel
+                </button>
+              </div>
+            </ng-template>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && filteredShowtimes.length === 0" class="text-center py-12">
+      <div class="text-gray-400 mb-4">
+        <i class="fas fa-clock text-6xl"></i>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-600 mb-2">No Showtimes Found</h3>
+      <p class="text-gray-500">
+        {{ search ? 'Try adjusting your search criteria.' : 'Add your first showtime to get started.' }}
+      </p>
+    </div>
+  </div>
+</div>

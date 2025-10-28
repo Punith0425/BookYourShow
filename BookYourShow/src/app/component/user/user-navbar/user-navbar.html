@@ -1,0 +1,142 @@
+<!-- Modern User Navigation -->
+<nav class="bg-white shadow-lg sticky top-0 z-50 border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-14">
+      <!-- Logo Section -->
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+          <i class="fas fa-ticket-alt text-white text-sm"></i>
+        </div>
+        <span class="text-lg font-bold text-gray-800 hidden sm:block">BookYourShow</span>
+        <span class="text-lg font-bold text-gray-800 sm:hidden">BYS</span>
+      </div>
+
+      <!-- Navigation Links -->
+      <div class="hidden lg:flex items-center space-x-1">
+        <a 
+          routerLink="/user/home" 
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <i class="fas fa-home mr-1"></i>Home
+        </a>
+        <a 
+          (click)="scrollToSection('nowShowing')" 
+          class="nav-link cursor-pointer"
+        >
+          <i class="fas fa-play-circle mr-1"></i>Now Showing
+        </a>
+        <a 
+          (click)="scrollToSection('comingSoon')" 
+          class="nav-link cursor-pointer"
+        >
+          <i class="fas fa-clock mr-1"></i>Upcoming
+        </a>
+        <a 
+          routerLink="/user/mybookings" 
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <i class="fas fa-ticket mr-1"></i>Bookings
+        </a>
+      </div>
+
+      <!-- Search Bar & User Actions -->
+      <div class="flex items-center space-x-2">
+        <!-- Search Bar -->
+        <div class="relative hidden md:block">
+          <input 
+            type="text" 
+            placeholder="Search..." 
+            [(ngModel)]="searchQuery"
+            (input)="onSearch()"
+            class="w-48 pl-8 pr-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all"
+          />
+          <i class="fas fa-search absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+        </div>
+        
+        <!-- User Menu -->
+        <div class="relative">
+          <button 
+            (click)="navigateToProfile()"
+            class="flex items-center space-x-1 text-gray-700 hover:text-purple-600 transition-colors p-1.5 rounded-lg hover:bg-purple-50"
+            [title]="currentUser ? `${currentUser.name || currentUser.email} (${currentUser.email})` : 'User Profile'"
+          >
+            <div class="w-7 h-7 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+              <i class="fas fa-user text-white text-xs"></i>
+            </div>
+            <span class="hidden lg:block font-medium text-sm">{{ currentUser?.name || currentUser?.email || 'User' }}</span>
+          </button>
+        </div>
+
+        <!-- Logout Button -->
+        <button 
+          (click)="logout()" 
+          class="btn btn-error btn-sm"
+        >
+          <i class="fas fa-sign-out-alt mr-1"></i>
+          <span class="hidden sm:inline">Logout</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button 
+          class="lg:hidden p-1.5 text-gray-700 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+          (click)="toggleMobileMenu()"
+        >
+          <i class="fas fa-bars text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div 
+      class="lg:hidden border-t border-gray-200 py-3"
+      [class.hidden]="!mobileMenuOpen"
+    >
+      <div class="space-y-1">
+        <a 
+          routerLink="/user/home" 
+          routerLinkActive="active"
+          class="mobile-nav-link"
+          (click)="closeMobileMenu()"
+        >
+          <i class="fas fa-home mr-2"></i>Home
+        </a>
+        <a 
+          (click)="scrollToSection('nowShowing'); closeMobileMenu()" 
+          class="mobile-nav-link cursor-pointer"
+        >
+          <i class="fas fa-play-circle mr-2"></i>Now Showing
+        </a>
+        <a 
+          (click)="scrollToSection('comingSoon'); closeMobileMenu()" 
+          class="mobile-nav-link cursor-pointer"
+        >
+          <i class="fas fa-clock mr-2"></i>Upcoming
+        </a>
+        <a 
+          routerLink="/user/mybookings" 
+          routerLinkActive="active"
+          class="mobile-nav-link"
+          (click)="closeMobileMenu()"
+        >
+          <i class="fas fa-ticket mr-2"></i>My Bookings
+        </a>
+      </div>
+      
+      <!-- Mobile Search -->
+      <div class="mt-3 pt-3 border-t border-gray-200">
+        <div class="relative">
+          <input 
+            type="text" 
+            placeholder="Search movies..." 
+            [(ngModel)]="searchQuery"
+            (input)="onSearch()"
+            class="w-full pl-8 pr-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+          />
+          <i class="fas fa-search absolute left-2.5 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,254 @@
+<app-user-navbar></app-user-navbar>
+
+<div class="min-h-screen bg-gradient-to-br from-purple-50 to-blue-50 py-8">
+  <div class="container mx-auto px-4">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">
+        <i class="fas fa-credit-card text-purple-600 mr-3"></i>
+        Complete Payment
+      </h1>
+      <p class="text-gray-600">Secure and fast payment processing</p>
+    </div>
+
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- Movie Details Card -->
+        <div class="order-2 lg:order-1">
+          <div class="card bg-white shadow-xl rounded-2xl overflow-hidden">
+            <div class="card-header bg-gradient-to-r from-purple-600 to-blue-600 text-white p-6">
+              <h2 class="text-xl font-bold flex items-center">
+                <i class="fas fa-film mr-3"></i>
+                Booking Summary
+              </h2>
+            </div>
+            <div class="card-body p-6">
+              <div class="flex items-start space-x-4 mb-6">
+                <img 
+                  [src]="movie.image" 
+                  [alt]="movie.name" 
+                  class="w-24 h-36 object-cover rounded-lg shadow-md"
+                />
+                <div class="flex-1">
+                  <h3 class="text-xl font-bold text-gray-800 mb-2">{{ movie.name }}</h3>
+                  <p class="text-gray-600 text-sm mb-3 line-clamp-2">{{ movie.description }}</p>
+                  <div class="space-y-2 text-sm">
+                    <div class="flex items-center text-gray-600">
+                      <i class="fas fa-calendar-alt text-purple-500 mr-2"></i>
+                      <span>{{ selectedDate }}</span>
+                    </div>
+                    <div class="flex items-center text-gray-600">
+                      <i class="fas fa-clock text-purple-500 mr-2"></i>
+                      <span>{{ selectedTime }}</span>
+                    </div>
+                    <div class="flex items-center text-gray-600">
+                      <i class="fas fa-building text-purple-500 mr-2"></i>
+                      <span>{{ selectedTheater }}</span>
+                    </div>
+                    <div class="flex items-center text-gray-600">
+                      <i class="fas fa-chair text-purple-500 mr-2"></i>
+                      <span>{{ selectedSeats.join(', ') }}</span>
+                    </div>
+                    <div class="flex items-center text-gray-600">
+                      <i class="fas fa-hourglass-half text-purple-500 mr-2"></i>
+                      <span>{{ movie.duration }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Price Breakdown -->
+              <div class="border-t pt-4">
+                <div class="space-y-2">
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Seats ({{ selectedSeats.length }}):</span>
+                    <span class="font-medium">₹{{ selectedSeats.length * 150 }}</span>
+                  </div>
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Service Fee:</span>
+                    <span class="font-medium">₹{{ serviceFee }}</span>
+                  </div>
+                  <div class="flex justify-between text-sm">
+                    <span class="text-gray-600">Taxes:</span>
+                    <span class="font-medium">₹{{ taxes }}</span>
+                  </div>
+                  <div class="border-t pt-2">
+                    <div class="flex justify-between text-lg font-bold">
+                      <span>Total Amount:</span>
+                      <span class="text-purple-600">₹{{ finalAmount }}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Form -->
+        <div class="order-1 lg:order-2">
+          <div class="card bg-white shadow-xl rounded-2xl overflow-hidden">
+            <div class="card-header bg-gradient-to-r from-green-600 to-emerald-600 text-white p-6">
+              <h2 class="text-xl font-bold flex items-center">
+                <i class="fas fa-shield-alt mr-3"></i>
+                Secure Payment
+              </h2>
+            </div>
+            <div class="card-body p-6">
+              
+              <!-- Payment Method Selection -->
+              <div class="mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Choose Payment Method</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <button
+                    (click)="selectPaymentMethod('upi')"
+                    [class]="paymentMethod === 'upi' ? 'payment-option active' : 'payment-option'"
+                  >
+                    <i class="fas fa-mobile-alt text-2xl mb-2"></i>
+                    <span class="font-medium">UPI Payment</span>
+                    <small class="text-xs opacity-75">Google Pay, PhonePe, Paytm</small>
+                  </button>
+                  <button
+                    (click)="selectPaymentMethod('card')"
+                    [class]="paymentMethod === 'card' ? 'payment-option active' : 'payment-option'"
+                  >
+                    <i class="fas fa-credit-card text-2xl mb-2"></i>
+                    <span class="font-medium">Card Payment</span>
+                    <small class="text-xs opacity-75">Credit/Debit Card</small>
+                  </button>
+                </div>
+              </div>
+
+              <!-- UPI Payment Options -->
+              <div *ngIf="paymentMethod === 'upi'" class="space-y-4">
+                <div class="flex space-x-2 mb-4">
+                  <button
+                    (click)="selectUpiOption('id')"
+                    [class]="upiOption === 'id' ? 'upi-tab active' : 'upi-tab'"
+                  >
+                    <i class="fas fa-id-card mr-2"></i>UPI ID
+                  </button>
+                  <button
+                    (click)="selectUpiOption('qr')"
+                    [class]="upiOption === 'qr' ? 'upi-tab active' : 'upi-tab'"
+                  >
+                    <i class="fas fa-qrcode mr-2"></i>QR Code
+                  </button>
+                </div>
+
+                <!-- UPI ID Input -->
+                <div *ngIf="upiOption === 'id'" class="space-y-4">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                      Enter UPI ID
+                    </label>
+                    <div class="relative">
+                      <input
+                        type="text"
+                        [(ngModel)]="upiId"
+                        placeholder="example@paytm"
+                        class="form-input w-full pl-10"
+                      />
+                      <i class="fas fa-at absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                    <small class="text-gray-500 text-xs mt-1">
+                      <i class="fas fa-info-circle mr-1"></i>
+                      You'll be redirected to your UPI app for payment
+                    </small>
+                  </div>
+                </div>
+
+                <!-- QR Code Display -->
+                <div *ngIf="upiOption === 'qr'" class="text-center space-y-4">
+                  <div class="bg-gray-50 p-6 rounded-lg">
+                    <h4 class="font-semibold text-gray-800 mb-4">Scan QR Code to Pay</h4>
+                    <div class="inline-block p-4 bg-white rounded-lg shadow-md">
+                      <img 
+                        src="https://ibb.co/x4ZYyNd" 
+                        alt="UPI QR Code" 
+                        class="w-48 h-48 object-contain"
+                        onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDE5MiAxOTIiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxOTIiIGhlaWdodD0iMTkyIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik00OCA0OEgxNDRWMTA0SDQ4VjQ4WiIgZmlsbD0iIzkzM0VFQSIvPgo8cGF0aCBkPSJNNDggODhIMTQ0VjE0NEg0OFY4OFoiIGZpbGw9IiM5MzNFRUEiLz4KPHN2ZyB4PSI2NCIgeT0iNjQiIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgdmlld0JveD0iMCAwIDY0IDY0IiBmaWxsPSJub25lIj4KPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjRkZGRkZGIi8+CjxyZWN0IHg9IjgiIHk9IjgiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiMwMDAwMDAiLz4KPHJlY3QgeD0iMjQiIHk9IjgiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiMwMDAwMDAiLz4KPHJlY3QgeD0iNDAiIHk9IjgiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiMwMDAwMDAiLz4KPHJlY3QgeD0iNDgiIHk9IjgiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiMwMDAwMDAiLz4KPHJlY3QgeD0iOCIgeT0iMjQiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiMwMDAwMDAiLz4KPHJlY3QgeD0iNDgiIHk9IjI0IiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjMDAwMDAwIi8+CjxyZWN0IHg9IjgiIHk9IjQwIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBmaWxsPSIjMDAwMDAwIi8+CjxyZWN0IHg9IjQ4IiB5PSI0MCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iIzAwMDAwMCIvPgo8cmVjdCB4PSI4IiB5PSI0OCIgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iIzAwMDAwMCIvPgo8cmVjdCB4PSI0OCIgeT0iNDgiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiIGZpbGw9IiMwMDAwMDAiLz4KPC9zdmc+Cjwvc3ZnPgo='"
+                      />
+                    </div>
+                    <p class="text-sm text-gray-600 mt-4">
+                      <i class="fas fa-mobile-alt mr-2"></i>
+                      Scan with any UPI app to pay ₹{{ finalAmount }}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card Payment Form -->
+              <div *ngIf="paymentMethod === 'card'" class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-2">
+                    Card Number
+                  </label>
+                  <div class="relative">
+                    <input
+                      type="text"
+                      [(ngModel)]="cardNumber"
+                      placeholder="1234 5678 9012 3456"
+                      maxlength="19"
+                      (input)="formatCardNumber($event)"
+                      class="form-input w-full pl-10"
+                    />
+                    <i class="fas fa-credit-card absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                      Expiry Date
+                    </label>
+                    <input
+                      type="text"
+                      [(ngModel)]="expiry"
+                      placeholder="MM/YY"
+                      maxlength="5"
+                      (input)="formatExpiry($event)"
+                      class="form-input w-full"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                      CVV
+                    </label>
+                    <div class="relative">
+                      <input
+                        type="password"
+                        [(ngModel)]="cvv"
+                        placeholder="123"
+                        maxlength="3"
+                        class="form-input w-full pr-10"
+                      />
+                      <i class="fas fa-lock absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Payment Button -->
+              <div class="mt-8">
+                <button
+                  (click)="payNow()"
+                  [disabled]="!isPaymentFormValid() || loading"
+                  class="btn btn-primary btn-lg w-full"
+                >
+                  <i *ngIf="!loading" class="fas fa-lock mr-2"></i>
+                  <i *ngIf="loading" class="fas fa-spinner fa-spin mr-2"></i>
+                  {{ loading ? 'Processing Payment...' : 'Pay ₹' + finalAmount + ' Securely' }}
+                </button>
+                <p class="text-xs text-gray-500 text-center mt-3">
+                  <i class="fas fa-shield-alt mr-1"></i>
+                  Your payment is secured with 256-bit SSL encryption
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

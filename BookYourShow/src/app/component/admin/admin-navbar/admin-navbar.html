@@ -1,0 +1,188 @@
+<!-- Modern Admin Navigation -->
+<nav class="bg-white shadow-lg sticky top-0 z-50 border-b border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-14">
+      <!-- Logo Section -->
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+          <i class="fas fa-ticket-alt text-white text-sm"></i>
+        </div>
+        <div>
+          <span class="text-lg font-bold text-gray-800 hidden sm:block">BookYourShow</span>
+          <span class="text-lg font-bold text-gray-800 sm:hidden">BYS</span>
+          <span class="text-xs text-gray-500 ml-1 hidden sm:inline">Admin</span>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <div class="hidden lg:flex items-center space-x-1">
+        <a 
+          routerLink="/admin/dashboard" 
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <i class="fas fa-tachometer-alt mr-1"></i>
+          Dashboard
+        </a>
+        <a 
+          routerLink="/admin/movies" 
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <i class="fas fa-film mr-1"></i>
+          Movies
+        </a>
+        <a 
+          routerLink="/admin/theaters" 
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <i class="fas fa-building mr-1"></i>
+          Theaters
+        </a>
+        <a 
+          routerLink="/admin/showtimes" 
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <i class="fas fa-clock mr-1"></i>
+          Showtimes
+        </a>
+        <a 
+          routerLink="/admin/users" 
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <i class="fas fa-users mr-1"></i>
+          Users
+        </a>
+        <a 
+          routerLink="/admin/bookings" 
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <i class="fas fa-receipt mr-1"></i>
+          Bookings
+        </a>
+        <a 
+          routerLink="/admin/payments" 
+          routerLinkActive="active"
+          class="nav-link"
+        >
+          <i class="fas fa-credit-card mr-1"></i>
+          Payments
+        </a>
+      </div>
+
+      <!-- User Menu & Actions -->
+      <div class="flex items-center space-x-2">
+        <!-- Notifications -->
+        <div class="relative">
+          <button class="p-1.5 text-gray-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors">
+            <i class="fas fa-bell text-sm"></i>
+            <span class="absolute -top-1 -right-1 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">3</span>
+          </button>
+        </div>
+
+        <!-- User Profile Dropdown -->
+        <div class="relative">
+          <button routerLink="/admin/profile" class="flex items-center space-x-1 text-gray-700 hover:text-purple-600 transition-colors p-1.5 rounded-lg hover:bg-purple-50">
+            <div class="w-7 h-7 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+              <i class="fas fa-user text-white text-xs"></i>
+            </div>
+            <span class="hidden lg:block font-medium text-sm">Admin</span>
+          </button>
+        </div>
+
+        <!-- Logout Button -->
+        <button 
+          (click)="logout()" 
+          class="btn btn-error btn-sm"
+        >
+          <i class="fas fa-sign-out-alt mr-1"></i>
+          <span class="hidden sm:inline">Logout</span>
+        </button>
+
+        <!-- Mobile Menu Button -->
+        <button 
+          class="lg:hidden p-1.5 text-gray-700 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-colors"
+          (click)="toggleMobileMenu()"
+        >
+          <i class="fas fa-bars text-lg"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div 
+      class="lg:hidden border-t border-gray-200 py-3"
+      [class.hidden]="!mobileMenuOpen"
+    >
+      <div class="space-y-1">
+        <a 
+          routerLink="/admin/dashboard" 
+          routerLinkActive="active"
+          class="mobile-nav-link"
+          (click)="closeMobileMenu()"
+        >
+          <i class="fas fa-tachometer-alt mr-2"></i>
+          Dashboard
+        </a>
+        <a 
+          routerLink="/admin/movies" 
+          routerLinkActive="active"
+          class="mobile-nav-link"
+          (click)="closeMobileMenu()"
+        >
+          <i class="fas fa-film mr-2"></i>
+          Movies
+        </a>
+        <a 
+          routerLink="/admin/theaters" 
+          routerLinkActive="active"
+          class="mobile-nav-link"
+          (click)="closeMobileMenu()"
+        >
+          <i class="fas fa-building mr-2"></i>
+          Theaters
+        </a>
+        <a 
+          routerLink="/admin/showtimes" 
+          routerLinkActive="active"
+          class="mobile-nav-link"
+          (click)="closeMobileMenu()"
+        >
+          <i class="fas fa-clock mr-2"></i>
+          Showtimes
+        </a>
+        <a 
+          routerLink="/admin/users" 
+          routerLinkActive="active"
+          class="mobile-nav-link"
+          (click)="closeMobileMenu()"
+        >
+          <i class="fas fa-users mr-2"></i>
+          Users
+        </a>
+        <a 
+          routerLink="/admin/bookings" 
+          routerLinkActive="active"
+          class="mobile-nav-link"
+          (click)="closeMobileMenu()"
+        >
+          <i class="fas fa-receipt mr-2"></i>
+          Bookings
+        </a>
+        <a 
+          routerLink="/admin/payments" 
+          routerLinkActive="active"
+          class="mobile-nav-link"
+          (click)="closeMobileMenu()"
+        >
+          <i class="fas fa-credit-card mr-2"></i>
+          Payments
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,301 @@
+<app-admin-navbar></app-admin-navbar>
+
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="container mx-auto px-4">
+    <!-- Header Section -->
+    <div class="text-center mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">
+        <i class="fas fa-credit-card text-purple-600 mr-3"></i>
+        Payment Management
+      </h1>
+      <p class="text-gray-600">Monitor and manage all payment transactions</p>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="text-center py-8">
+      <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-purple-600"></div>
+      <p class="mt-2 text-gray-600">Loading payments...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="errorMessage && !loading" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
+      <div class="flex items-center">
+        <i class="fas fa-exclamation-triangle mr-2"></i>
+        <span>{{ errorMessage }}</span>
+        <button (click)="loadPayments()" class="ml-4 text-red-600 hover:text-red-800 underline">
+          <i class="fas fa-redo mr-1"></i>Retry
+        </button>
+      </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div *ngIf="!loading && !errorMessage" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
+      <div class="card">
+        <div class="card-body text-center">
+          <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <i class="fas fa-receipt text-blue-600 text-xl"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800">{{ totalPayments }}</h3>
+          <p class="text-gray-600 text-sm">Total Payments</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body text-center">
+          <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <i class="fas fa-check-circle text-green-600 text-xl"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800">{{ successfulPayments }}</h3>
+          <p class="text-gray-600 text-sm">Successful</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body text-center">
+          <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <i class="fas fa-times-circle text-red-600 text-xl"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800">{{ failedPayments }}</h3>
+          <p class="text-gray-600 text-sm">Failed</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body text-center">
+          <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <i class="fas fa-clock text-yellow-600 text-xl"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800">{{ pendingPayments }}</h3>
+          <p class="text-gray-600 text-sm">Pending</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body text-center">
+          <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
+            <i class="fas fa-rupee-sign text-purple-600 text-xl"></i>
+          </div>
+          <h3 class="text-2xl font-bold text-gray-800">{{ formatCurrency(totalRevenue) }}</h3>
+          <p class="text-gray-600 text-sm">Total Revenue</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Rate Card -->
+    <div *ngIf="!loading && !errorMessage" class="card mb-8">
+      <div class="card-body">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-800 mb-1">Payment Success Rate</h3>
+            <p class="text-gray-600 text-sm">Overall success rate of payments</p>
+          </div>
+          <div class="text-right">
+            <div class="text-3xl font-bold text-green-600">{{ successRate.toFixed(1) }}%</div>
+            <div class="w-32 bg-gray-200 rounded-full h-2 mt-2">
+              <div class="bg-green-600 h-2 rounded-full" [style.width.%]="successRate"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters and Actions -->
+    <div *ngIf="!loading && !errorMessage" class="card mb-6">
+      <div class="card-body">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-4">
+          <!-- Search -->
+          <div class="form-group">
+            <label class="form-label">Search</label>
+            <input 
+              class="form-input" 
+              type="text" 
+              [(ngModel)]="searchTerm" 
+              placeholder="Search payments..." 
+            />
+          </div>
+
+          <!-- Status Filter -->
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-input" [(ngModel)]="statusFilter">
+              <option *ngFor="let option of statusOptions" [value]="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Method Filter -->
+          <div class="form-group">
+            <label class="form-label">Payment Method</label>
+            <select class="form-input" [(ngModel)]="methodFilter">
+              <option *ngFor="let option of methodOptions" [value]="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Date Filter -->
+          <div class="form-group">
+            <label class="form-label">Date Range</label>
+            <select class="form-input" [(ngModel)]="dateFilter">
+              <option *ngFor="let option of dateOptions" [value]="option.value">
+                {{ option.label }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Actions -->
+          <div class="form-group">
+            <label class="form-label">&nbsp;</label>
+            <div class="flex gap-2">
+              <button class="btn btn-secondary btn-sm" (click)="clearFilters()">
+                <i class="fas fa-times"></i>
+                Clear
+              </button>
+              <button class="btn btn-primary btn-sm" (click)="exportPayments()">
+                <i class="fas fa-download"></i>
+                Export
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payments Table -->
+    <div *ngIf="!loading && !errorMessage" class="card">
+      <div class="card-body">
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Booking Details
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  User Info
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Movie & Theater
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Payment Details
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Status
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr *ngFor="let payment of filteredPayments" class="hover:bg-gray-50">
+                <!-- Booking Details -->
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div>
+                    <div class="text-sm font-medium text-gray-900">{{ payment.bookingId || 'N/A' }}</div>
+                    <div class="text-sm text-gray-500">{{ payment.seats ? payment.seats.join(', ') : 'N/A' }}</div>
+                    <div class="text-xs text-gray-400">{{ payment.showTime ? formatDate(payment.showTime) : 'N/A' }}</div>
+                  </div>
+                </td>
+
+                <!-- User Info -->
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div>
+                    <div class="text-sm font-medium text-gray-900">{{ payment.userName || 'N/A' }}</div>
+                    <div class="text-sm text-gray-500">{{ payment.userEmail || 'N/A' }}</div>
+                  </div>
+                </td>
+
+                <!-- Movie & Theater -->
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div>
+                    <div class="text-sm font-medium text-gray-900">{{ payment.movieName || 'N/A' }}</div>
+                    <div class="text-sm text-gray-500">{{ payment.theaterName || 'N/A' }}</div>
+                  </div>
+                </td>
+
+                <!-- Payment Details -->
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div>
+                    <div class="text-sm font-medium text-gray-900">{{ formatCurrency(payment.amount || 0) }}</div>
+                    <div class="text-sm text-gray-500 flex items-center">
+                      <i [class]="getMethodIcon(payment.paymentMethod)" class="mr-1"></i>
+                      {{ payment.paymentMethod || 'N/A' }}
+                    </div>
+                    <div class="text-xs text-gray-400">{{ payment.transactionId || 'N/A' }}</div>
+                    <div class="text-xs text-gray-400">{{ payment.paymentDate ? formatDate(payment.paymentDate) : 'N/A' }}</div>
+                  </div>
+                </td>
+
+                <!-- Status -->
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full" 
+                        [class]="getStatusBadgeClass(payment.status || 'PENDING')">
+                    {{ payment.status || 'N/A' }}
+                  </span>
+                </td>
+
+                <!-- Actions -->
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <div class="flex space-x-2">
+                    <!-- Success Actions -->
+                    <button 
+                      *ngIf="payment.status === 'SUCCESS' && payment.id"
+                      class="text-blue-600 hover:text-blue-900"
+                      (click)="refundPayment(payment.id)"
+                      title="Refund Payment"
+                    >
+                      <i class="fas fa-undo"></i>
+                    </button>
+
+                    <!-- Failed Actions -->
+                    <button 
+                      *ngIf="payment.status === 'FAILED' && payment.id"
+                      class="text-green-600 hover:text-green-900"
+                      (click)="retryPayment(payment.id)"
+                      title="Retry Payment"
+                    >
+                      <i class="fas fa-redo"></i>
+                    </button>
+
+                    <!-- Pending Actions -->
+                    <button 
+                      *ngIf="payment.status === 'PENDING' && payment.id"
+                      class="text-yellow-600 hover:text-yellow-900"
+                      (click)="updatePaymentStatus(payment.id, PaymentStatus.SUCCESS)"
+                      title="Mark as Success"
+                    >
+                      <i class="fas fa-check"></i>
+                    </button>
+
+                    <!-- View Details -->
+                    <button 
+                      class="text-gray-600 hover:text-gray-900"
+                      title="View Details"
+                    >
+                      <i class="fas fa-eye"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- No Results -->
+          <div *ngIf="filteredPayments.length === 0" class="text-center py-8">
+            <i class="fas fa-search text-gray-400 text-4xl mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No payments found</h3>
+            <p class="text-gray-500">Try adjusting your search criteria or filters.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div *ngIf="!loading && !errorMessage" class="mt-6 text-center text-gray-600">
+      <p>Showing {{ filteredPayments.length }} of {{ totalPayments }} payments</p>
+    </div>
+  </div>
+</div>

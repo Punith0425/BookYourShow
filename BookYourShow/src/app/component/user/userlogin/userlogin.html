@@ -1,0 +1,301 @@
+<div class="min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-md">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full mb-4">
+        <i class="fas fa-ticket-alt text-white text-2xl"></i>
+      </div>
+      <h1 class="text-3xl font-bold text-white mb-2">Welcome Back</h1>
+      <p class="text-purple-100">Sign in to your BookYourShow account</p>
+    </div>
+
+    <!-- Login Card -->
+    <div class="card animate-slide-up">
+      <div class="card-body p-8">
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-6">
+          <!-- Error Message -->
+          <div *ngIf="errorMessage" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+            {{ errorMessage }}
+          </div>
+
+
+          <!-- Email Field -->
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-envelope mr-2 text-primary-color"></i>
+              Email Address
+            </label>
+            <input
+              type="email"
+              class="form-input"
+              placeholder="Enter your email"
+              formControlName="email"
+              [ngClass]="{ 'is-invalid': submitted && f['email'].errors }"
+            />
+            <div *ngIf="submitted && f['email'].errors" class="form-error">
+              <i class="fas fa-exclamation-circle mr-1"></i>
+              <span *ngIf="f['email'].errors['required']">Email is required</span>
+              <span *ngIf="f['email'].errors['email']">Please enter a valid email</span>
+            </div>
+          </div>
+
+          <!-- Password Field -->
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-lock mr-2 text-primary-color"></i>
+              Password
+            </label>
+            <div class="relative">
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                class="form-input pr-10"
+                placeholder="Enter your password"
+                formControlName="password"
+                [ngClass]="{ 'is-invalid': submitted && f['password'].errors }"
+              />
+              <i 
+                [class]="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"
+                class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 cursor-pointer hover:text-gray-600 password-toggle"
+                (click)="togglePasswordVisibility()"
+              ></i>
+            </div>
+            <div *ngIf="submitted && f['password'].errors" class="form-error">
+              <i class="fas fa-exclamation-circle mr-1"></i>
+              <span *ngIf="f['password'].errors['required']">Password is required</span>
+              <span *ngIf="f['password'].errors['minlength']">Password must be at least 6 characters</span>
+            </div>
+          </div>
+
+          <!-- Remember Me & Forgot Password -->
+          <div class="flex items-center justify-between">
+            <label class="flex items-center">
+              <input type="checkbox" class="rounded border-gray-300 text-primary-color focus:ring-primary-color">
+              <span class="ml-2 text-sm text-gray-600">Remember me</span>
+            </label>
+            <a href="#" (click)="openForgotPassword(); $event.preventDefault()" class="text-sm text-primary-color hover:text-primary-dark transition-colors">
+              Forgot password?
+            </a>
+          </div>
+
+          <!-- Submit Button -->
+          <button 
+            type="submit" 
+            class="btn btn-primary btn-lg w-full"
+            [disabled]="loginForm.invalid"
+          >
+            <i class="fas fa-sign-in-alt mr-2"></i>
+            Sign In
+          </button>
+
+
+          <!-- Admin Login Link -->
+          <div class="text-center pt-4 border-t border-gray-200">
+            <p class="text-sm text-gray-600">
+              Admin? 
+              <a href="/admin/login" class="text-primary-color hover:text-primary-dark font-medium">
+                Sign in here
+              </a>
+            </p>
+          </div>
+        </form>
+      </div>
+
+      <!-- Footer -->
+      <div class="card-footer text-center">
+        <p class="text-sm text-gray-600">
+          Don't have an account? 
+          <a href="/user/register" class="text-primary-color hover:text-primary-dark font-medium">
+            Create one now
+          </a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <div class="mt-8 grid grid-cols-3 gap-4 text-center">
+      <div class="text-white">
+        <i class="fas fa-film text-2xl mb-2"></i>
+        <p class="text-sm">Latest Movies</p>
+      </div>
+      <div class="text-white">
+        <i class="fas fa-calendar-alt text-2xl mb-2"></i>
+        <p class="text-sm">Easy Booking</p>
+      </div>
+      <div class="text-white">
+        <i class="fas fa-mobile-alt text-2xl mb-2"></i>
+        <p class="text-sm">Mobile Friendly</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Forgot Password Modal -->
+<div *ngIf="showForgotPassword" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+  <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+    <div class="p-6">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-gray-900">
+          <span *ngIf="forgotPasswordStep === 'email'">Reset Password</span>
+          <span *ngIf="forgotPasswordStep === 'new-password'">Set New Password</span>
+          <span *ngIf="forgotPasswordStep === 'success'">Password Reset Complete</span>
+        </h3>
+        <button 
+          (click)="closeForgotPassword()" 
+          class="text-gray-400 hover:text-gray-600 transition-colors"
+        >
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Step 1: Email Verification -->
+      <div *ngIf="forgotPasswordStep === 'email'" class="space-y-4">
+        <p class="text-sm text-gray-600">
+          Enter your email address to verify your account and reset your password.
+        </p>
+
+        <!-- Success Message -->
+        <div *ngIf="forgotPasswordMessage" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
+          <i class="fas fa-check-circle mr-2"></i>
+          {{ forgotPasswordMessage }}
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="forgotPasswordError" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+          <i class="fas fa-exclamation-circle mr-2"></i>
+          {{ forgotPasswordError }}
+        </div>
+
+        <!-- Email Input -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-envelope mr-2 text-primary-color"></i>
+            Email Address
+          </label>
+          <input
+            type="email"
+            class="form-input"
+            placeholder="Enter your email address"
+            [(ngModel)]="forgotPasswordEmail"
+          />
+        </div>
+
+
+        <!-- Action Buttons -->
+        <div class="flex space-x-3 pt-4">
+          <button
+            type="button"
+            (click)="closeForgotPassword()"
+            class="flex-1 px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            (click)="onForgotPasswordSubmit()"
+            class="flex-1 px-6 py-3 text-white font-semibold rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800"
+            [disabled]="!forgotPasswordEmail"
+            style="min-height: 48px;"
+          >
+            <i class="fas fa-check mr-2"></i>
+            Verify Email
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Set New Password -->
+      <div *ngIf="forgotPasswordStep === 'new-password'" class="space-y-4">
+        <p class="text-sm text-gray-600">
+          Email verified! Please set your new password for <strong>{{ forgotPasswordEmail }}</strong>
+        </p>
+
+        <!-- Success Message -->
+        <div *ngIf="passwordResetMessage" class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
+          <i class="fas fa-check-circle mr-2"></i>
+          {{ passwordResetMessage }}
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="passwordResetError" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+          <i class="fas fa-exclamation-circle mr-2"></i>
+          {{ passwordResetError }}
+        </div>
+
+        <!-- New Password Input -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-lock mr-2 text-primary-color"></i>
+            New Password
+          </label>
+          <input
+            type="password"
+            class="form-input"
+            placeholder="Enter new password (min 6 characters)"
+            [(ngModel)]="newPassword"
+          />
+        </div>
+
+        <!-- Confirm Password Input -->
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-lock mr-2 text-primary-color"></i>
+            Confirm New Password
+          </label>
+          <input
+            type="password"
+            class="form-input"
+            placeholder="Confirm new password"
+            [(ngModel)]="confirmPassword"
+          />
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex space-x-3 pt-4">
+          <button
+            type="button"
+            (click)="goBackToEmailStep()"
+            class="flex-1 px-4 py-2 text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition-colors"
+          >
+            <i class="fas fa-arrow-left mr-2"></i>
+            Back
+          </button>
+          <button
+            type="button"
+            (click)="onPasswordResetSubmit()"
+            class="flex-1 px-6 py-3 text-white font-semibold rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800"
+            [disabled]="!newPassword || !confirmPassword"
+            style="min-height: 48px;"
+          >
+            <i class="fas fa-save mr-2"></i>
+            Update Password
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Success -->
+      <div *ngIf="forgotPasswordStep === 'success'" class="space-y-4 text-center">
+        <div class="text-green-500 text-6xl mb-4">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        
+        <h4 class="text-xl font-semibold text-gray-900 mb-2">Password Updated Successfully!</h4>
+        
+        <p class="text-sm text-gray-600 mb-6">
+          Your password has been updated successfully. You can now login with your new password.
+        </p>
+
+        <!-- Action Buttons -->
+        <div class="flex space-x-3">
+          <button
+            type="button"
+            (click)="closeForgotPassword()"
+            class="flex-1 px-4 py-2 bg-primary-color text-white rounded-lg hover:bg-primary-dark transition-colors"
+          >
+            <i class="fas fa-sign-in-alt mr-2"></i>
+            Go to Login
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,16 @@
+/* User profile aligns with global theme */
+/* Fallback grid for responsive layout */
+.grid { display: grid; }
+.grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+@media (max-width: 768px) {
+  .grid-cols-2,
+  .grid-cols-3 {
+    grid-template-columns: 1fr;
+  }
+  
+  .max-w-2xl {
+    max-width: 100%;
+  }
+}

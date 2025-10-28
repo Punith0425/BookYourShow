@@ -1,0 +1,397 @@
+<app-user-navbar></app-user-navbar>
+
+<div class="min-h-screen bg-gray-50 py-8">
+  <div class="container mx-auto px-4">
+    <!-- Header -->
+    <div class="text-center mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">
+        <i class="fas fa-ticket-alt text-purple-600 mr-3"></i>
+        Book Your Movie
+      </h1>
+      <p class="text-gray-600">Select your preferred showtime and seats</p>
+    </div>
+
+    <div class="max-w-7xl mx-auto">
+      <!-- Movie Image and Details Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Movie Image (Left Side) -->
+        <div class="order-1 lg:order-1">
+          <div class="card">
+            <div class="card-body p-6">
+              <img 
+                [src]="movie.image" 
+                [alt]="movie.name" 
+                class="w-full h-96 lg:h-[500px] object-cover rounded-lg shadow-lg"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Movie Details (Right Side) -->
+        <div class="order-2 lg:order-2">
+          <div class="card sticky top-8">
+            <div class="card-body p-6">
+              <div class="mb-6">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">{{ movie.name }}</h2>
+                <p class="text-gray-600 text-base mb-6 leading-relaxed">{{ movie.description }}</p>
+                <div class="flex items-center space-x-6 text-base text-gray-500">
+                  <span class="flex items-center">
+                    <i class="fas fa-clock mr-2"></i>
+                    {{ movie.duration }}
+                  </span>
+                  <span class="flex items-center">
+                    <i class="fas fa-star text-yellow-500 mr-2"></i>
+                    4.5/5
+                  </span>
+                </div>
+              </div>
+
+              <!-- Booking Summary -->
+              <div class="border-t pt-6" *ngIf="!isComingSoon">
+                <h3 class="font-semibold text-gray-800 mb-4 text-lg">Booking Summary</h3>
+                <div class="space-y-3 text-base">
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Date:</span>
+                    <span class="font-medium">{{ selectedDate ? formatDateForDisplay(selectedDate) : 'Not selected' }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Time:</span>
+                    <span class="font-medium">{{ selectedTime || 'Not selected' }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Theater:</span>
+                    <span class="font-medium">{{ selectedShowtime?.theater?.name || 'Not selected' }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Location:</span>
+                    <span class="font-medium">{{ selectedShowtime?.theater?.location || 'Not selected' }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Screen:</span>
+                    <span class="font-medium">{{ selectedShowtime?.screenNumber ? 'Screen ' + selectedShowtime.screenNumber : 'Not selected' }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Seats:</span>
+                    <span class="font-medium">{{ selectedSeats.length }} selected</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-gray-600">Price per seat:</span>
+                    <span class="font-medium">₹{{ selectedShowtime?.price || 150 }}</span>
+                  </div>
+                  <div class="flex justify-between font-semibold text-xl border-t pt-3">
+                    <span>Total:</span>
+                    <span class="text-purple-600">₹{{ selectedSeats.length * (selectedShowtime?.price || 150) }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Coming Soon Notice -->
+              <div class="border-t pt-6" *ngIf="isComingSoon">
+                <div class="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-300 rounded-lg p-6 text-center shadow-lg">
+                  <i class="fas fa-calendar-plus text-yellow-600 text-4xl mb-4"></i>
+                  <h3 class="font-bold text-yellow-800 mb-3 text-xl">Coming Soon!</h3>
+                  <p class="text-yellow-700 mb-4 text-base">This movie is not yet available for booking. Check back closer to the release date for showtimes and ticket availability.</p>
+                  <div class="flex items-center justify-center space-x-4 text-sm text-yellow-600">
+                    <span class="flex items-center">
+                      <i class="fas fa-bell mr-1"></i>
+                      Get notified when tickets go on sale
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Form Section -->
+      <div class="max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-1 gap-8">
+
+        <!-- Booking Form -->
+        <div *ngIf="!isComingSoon">
+          <div class="space-y-6">
+            <!-- Date Selection -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="text-lg font-semibold text-gray-800">
+                  <i class="fas fa-calendar-alt text-purple-600 mr-2"></i>
+                  Select Date
+                </h3>
+              </div>
+              <div class="card-body">
+                <!-- Calendar Input -->
+                <div class="mb-4">
+                  <input
+                    type="date"
+                    [(ngModel)]="selectedDate"
+                    [min]="today"
+                    [max]="maxDate"
+                    (change)="onDateChange()"
+                    class="form-input w-full"
+                  />
+                </div>
+                
+                <!-- Quick Date Selection -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <button
+                    *ngFor="let quickDate of quickDates"
+                    (click)="selectQuickDate(quickDate)"
+                    [class]="selectedDate === quickDate.value ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm'"
+                    class="text-center py-2"
+                  >
+                    <div class="text-xs font-medium">{{ quickDate.label }}</div>
+                    <div class="text-xs opacity-75">{{ quickDate.date }}</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+
+            <!-- Showtime Selection -->
+            <div class="card" *ngIf="!loading && !errorMessage && selectedDate">
+              <div class="card-header">
+                <h3 class="text-lg font-semibold text-gray-800">
+                  <i class="fas fa-clock text-purple-600 mr-2"></i>
+                  Select Showtime
+                </h3>
+                <p class="text-sm text-gray-600 mt-1">Choose your preferred showtime and theater</p>
+              </div>
+              <div class="card-body">
+                <div *ngIf="filteredShowtimes.length === 0 && !loading && !errorMessage" class="text-center py-8">
+                  <i class="fas fa-calendar-times text-gray-400 text-4xl mb-4"></i>
+                  <p class="text-gray-500">No showtimes available for "{{ movie.name }}" on the selected date</p>
+                  <p class="text-sm text-gray-400 mt-2">Please select a different date or check back later</p>
+                </div>
+                
+                <div *ngIf="filteredShowtimes.length > 0" class="space-y-4">
+                  <div
+                    *ngFor="let showtime of filteredShowtimes"
+                    (click)="toggleShowtimeSelection(showtime)"
+                    [class]="selectedShowtime?.id === showtime.id ? 'showtime-card selected' : 'showtime-card'"
+                    class="border rounded-lg p-4 cursor-pointer transition-all duration-200 hover:shadow-md"
+                  >
+                    <div class="flex justify-between items-start">
+                      <div class="flex-1">
+                        <div class="flex items-center space-x-4 mb-2">
+                          <div class="text-lg font-semibold text-gray-800">
+                            {{ formatTime(showtime.showTime) }}
+                          </div>
+                          <div class="text-sm text-gray-500">
+                            {{ formatDate(showtime.showTime) }}
+                          </div>
+                        </div>
+                        <div class="text-sm text-gray-600 mb-2">
+                          <i class="fas fa-building mr-1"></i>
+                          {{ showtime.theater.name }}
+                        </div>
+                        <div class="text-xs text-gray-500">
+                          <i class="fas fa-map-marker-alt mr-1"></i>
+                          {{ showtime.theater.location }}
+                        </div>
+                      </div>
+                      <div class="text-right">
+                        <div class="text-lg font-bold text-purple-600">
+                          ₹{{ showtime.price || 150 }}
+                        </div>
+                        <div class="text-xs text-gray-500">
+                          {{ showtime.availableSeats || 0 }} seats available
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="card" *ngIf="loading">
+              <div class="card-body text-center py-8">
+                <i class="fas fa-spinner fa-spin text-purple-600 text-2xl mb-4"></i>
+                <p class="text-gray-600">Loading showtimes...</p>
+              </div>
+            </div>
+
+            <!-- Error State -->
+            <div class="card" *ngIf="errorMessage">
+              <div class="card-body text-center py-8">
+                <i class="fas fa-exclamation-triangle text-red-500 text-2xl mb-4"></i>
+                <p class="text-red-600 mb-4">{{ errorMessage }}</p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                  <button (click)="loadShowtimes()" class="btn btn-primary">
+                    <i class="fas fa-refresh mr-2"></i>
+                    Try Again
+                  </button>
+                  <button (click)="goBack()" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Movies
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- No Showtime Selected Message -->
+            <div class="card" *ngIf="!selectedShowtime && !loading && !errorMessage">
+              <div class="card-body text-center py-8">
+                <i class="fas fa-clock text-gray-400 text-4xl mb-4"></i>
+                <p class="text-gray-500 text-lg">Please select a showtime first</p>
+                <p class="text-sm text-gray-400 mt-2">Choose your preferred showtime and theater to proceed with seat selection</p>
+              </div>
+            </div>
+
+            <!-- Seat Selection -->
+            <div class="card" *ngIf="selectedShowtime">
+              <div class="card-header">
+                <h3 class="text-lg font-semibold text-gray-800">
+                  <i class="fas fa-chair text-purple-600 mr-2"></i>
+                  Select Seats
+                </h3>
+                <p class="text-sm text-gray-600 mt-1">
+                  <span *ngIf="availableSeats > 0">
+                    {{ availableSeats }} of {{ totalSeats }} seats available
+                  </span>
+                  <span *ngIf="availableSeats === 0" class="text-red-600 font-medium">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                    All seats are sold out for this show
+                  </span>
+                </p>
+              </div>
+              <div class="card-body">
+                <!-- Screen -->
+                <div class="text-center mb-6">
+                  <div class="bg-gray-800 text-white py-2 px-8 rounded-lg inline-block text-sm font-medium">
+                    SCREEN
+                  </div>
+                </div>
+
+                <!-- Seat Layout -->
+                <div class="seat-layout-container max-w-7xl mx-auto mb-6">
+                  <!-- Column Headers -->
+                  <div class="grid gap-1 mb-2" [style.grid-template-columns]="'60px repeat(' + getMaxSeatsPerRow() + ', 1fr)'">
+                    <div class="row-label flex items-center justify-center text-sm font-semibold text-gray-600">Row</div>
+                    <div 
+                      *ngFor="let col of getColumnNumbers()" 
+                      class="col-label text-center text-xs text-gray-500 py-1"
+                    >
+                      {{ col }}
+                    </div>
+                  </div>
+                  
+                  <!-- Dynamic Seat Rows -->
+                  <div 
+                    *ngFor="let row of getUniqueRows()" 
+                    class="flex gap-1 mb-1 items-center"
+                  >
+                    <!-- Row Label -->
+                    <div class="row-label flex items-center justify-center text-sm font-semibold text-gray-600 w-15">
+                      {{ row }}
+                    </div>
+                    
+                    <!-- Seats for this row with proper spacing -->
+                    <div class="flex gap-1 justify-center flex-1">
+                      <div
+                        *ngFor="let seat of getSeatsForRowWithSpacing(row)"
+                        [ngClass]="{
+                          'seat-available': seat.status === 'available',
+                          'seat-selected': seat.status === 'selected',
+                          'seat-booked': seat.status === 'booked',
+                          'seat-empty': seat.status === 'empty'
+                        }"
+                        (click)="seat.status !== 'empty' ? toggleSeat(seat) : null"
+                        class="seat w-8 h-8 rounded flex items-center justify-center text-xs font-medium transition-all duration-200"
+                        [class.cursor-pointer]="seat.status !== 'empty'"
+                        [class.cursor-default]="seat.status === 'empty'"
+                      >
+                        {{ seat.status === 'empty' ? '' : seat.number }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Seat Legend -->
+                <div class="flex justify-center space-x-6 text-sm">
+                  <div class="flex items-center">
+                    <div class="w-4 h-4 bg-green-500 rounded mr-2"></div>
+                    <span>Available</span>
+                  </div>
+                  <div class="flex items-center">
+                    <div class="w-4 h-4 bg-purple-500 rounded mr-2"></div>
+                    <span>Selected</span>
+                  </div>
+                  <div class="flex items-center">
+                    <div class="w-4 h-4 bg-gray-400 rounded mr-2"></div>
+                    <span>Booked</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row gap-4">
+              <button 
+                (click)="confirmBooking()" 
+                [disabled]="!selectedDate || !selectedTime || !selectedTheater || selectedSeats.length === 0"
+                class="btn btn-primary btn-lg flex-1"
+              >
+                <i class="fas fa-credit-card mr-2"></i>
+                Proceed to Payment
+              </button>
+              <button 
+                (click)="goBack()" 
+                class="btn btn-secondary btn-lg"
+              >
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Movies
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coming Soon Movie Details -->
+        <div *ngIf="isComingSoon">
+          <div class="card shadow-lg">
+            <div class="card-body p-8">
+              <div class="text-center">
+                <div class="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-300 rounded-lg p-8 mb-8">
+                  <i class="fas fa-calendar-plus text-yellow-600 text-5xl mb-6"></i>
+                  <h3 class="text-2xl font-bold text-yellow-800 mb-4">Coming Soon!</h3>
+                  <p class="text-yellow-700 mb-6 text-lg">This movie is not yet available for booking. Check back closer to the release date for showtimes and ticket availability.</p>
+                  <div class="flex items-center justify-center space-x-4 text-sm text-yellow-600 mb-4">
+                    <span class="flex items-center">
+                      <i class="fas fa-bell mr-1"></i>
+                      Get notified when tickets go on sale
+                    </span>
+                  </div>
+                  <div class="bg-yellow-100 border border-yellow-300 rounded-lg p-4 mt-4">
+                    <p class="text-yellow-800 font-medium">
+                      <i class="fas fa-info-circle mr-2"></i>
+                      Booking will be available closer to the release date
+                    </p>
+                  </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                  <button 
+                    (click)="goBack()" 
+                    class="btn btn-primary btn-lg px-8 py-3"
+                  >
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Movies
+                  </button>
+                  <button 
+                    class="btn btn-secondary btn-lg px-8 py-3"
+                    disabled
+                  >
+                    <i class="fas fa-bell mr-2"></i>
+                    Notify Me
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

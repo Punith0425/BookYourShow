@@ -1,0 +1,264 @@
+<app-user-navbar (searchQueryChange)="onSearchQueryChange($event)"></app-user-navbar>
+
+<!-- Hero Section -->
+<section class="bg-gradient-to-r from-purple-600 via-pink-600 to-blue-600 text-white py-16">
+  <div class="container mx-auto px-4 text-center">
+    <h1 class="text-4xl md:text-6xl font-bold mb-4 animate-fade-in">
+      Welcome to BookYourShow
+    </h1>
+    <p class="text-xl md:text-2xl mb-8 text-purple-100 animate-fade-in">
+      Book your favorite movies with ease and convenience
+    </p>
+    <div class="flex flex-wrap justify-center gap-4">
+      <div class="flex items-center bg-white bg-opacity-20 rounded-lg px-4 py-2">
+        <i class="fas fa-film mr-2"></i>
+        <span>Latest Movies</span>
+      </div>
+      <div class="flex items-center bg-white bg-opacity-20 rounded-lg px-4 py-2">
+        <i class="fas fa-calendar-alt mr-2"></i>
+        <span>Easy Booking</span>
+      </div>
+      <div class="flex items-center bg-white bg-opacity-20 rounded-lg px-4 py-2">
+        <i class="fas fa-mobile-alt mr-2"></i>
+        <span>Mobile Friendly</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Now Showing Movies -->
+<section id="nowShowing" class="py-16 bg-gray-50">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+        <i class="fas fa-play-circle text-purple-600 mr-3"></i>
+        Now Showing
+      </h2>
+      <p class="text-gray-600 text-lg">Currently playing in theaters near you</p>
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="bg-red-100 border border-red-400 text-red-700 px-6 py-4 rounded-lg mb-8">
+      <div class="flex items-center">
+        <i class="fas fa-exclamation-triangle mr-3"></i>
+        {{ errorMessage }}
+      </div>
+    </div>
+
+    <!-- Horizontal Scrollable Movie Cards -->
+    <div class="relative">
+      <!-- Scroll Buttons -->
+      <button 
+        (click)="scrollMovies('left', 'nowShowing')"
+        class="absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-3 hover:bg-gray-50 transition-colors"
+        [class.hidden]="!canScrollLeft"
+      >
+        <i class="fas fa-chevron-left text-gray-600"></i>
+      </button>
+      
+      <button 
+        (click)="scrollMovies('right', 'nowShowing')"
+        class="absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-3 hover:bg-gray-50 transition-colors"
+        [class.hidden]="!canScrollRight"
+      >
+        <i class="fas fa-chevron-right text-gray-600"></i>
+      </button>
+
+      <!-- Movie Cards Container -->
+      <div 
+        #nowShowingContainer
+        class="flex gap-4 overflow-x-auto scrollbar-hide pb-4 scroll-smooth"
+        (scroll)="onScroll('nowShowing')"
+        (touchstart)="onTouchStart($event, 'nowShowing')"
+        (touchend)="onTouchEnd($event, 'nowShowing')"
+        style="scrollbar-width: none; -ms-overflow-style: none;"
+      >
+        <div 
+          *ngFor="let movie of filteredAvailableMovies" 
+          (click)="bookMovie(movie)"
+          class="movie-card-compact group cursor-pointer transform hover:scale-105 transition-all duration-300 flex-shrink-0"
+        >
+          <div class="relative overflow-hidden rounded-lg">
+            <img 
+              [src]="movie.image" 
+              [alt]="movie.name" 
+              class="w-48 h-64 object-cover group-hover:scale-110 transition-transform duration-300"
+            />
+            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+              <i class="fas fa-play-circle text-white text-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></i>
+            </div>
+            <div class="absolute top-2 right-2 bg-red-500 text-white px-2 py-1 rounded-full text-xs font-bold shadow-lg">
+              NOW
+            </div>
+            <div class="absolute bottom-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded text-xs">
+              <i class="fas fa-star text-yellow-400 mr-1"></i>4.5
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="text-sm font-semibold text-gray-800 mb-1 line-clamp-1 group-hover:text-purple-600 transition-colors">{{ movie.name }}</h3>
+            <p class="text-gray-600 text-xs mb-2 line-clamp-2">{{ movie.description }}</p>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center text-purple-600 font-medium text-xs">
+                <i class="fas fa-clock mr-1"></i>
+                <span>{{ movie.duration }}</span>
+              </div>
+              <button class="btn btn-primary btn-xs group-hover:bg-purple-700 transition-colors">
+                <i class="fas fa-ticket mr-1"></i>Book
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="filteredAvailableMovies.length === 0" class="text-center py-12">
+      <i class="fas fa-search text-6xl text-gray-300 mb-4"></i>
+      <h3 class="text-xl font-semibold text-gray-600 mb-2">No movies found</h3>
+      <p class="text-gray-500">Try adjusting your search terms</p>
+    </div>
+  </div>
+</section>
+
+<!-- Upcoming Movies -->
+<section id="comingSoon" class="py-16 bg-white">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+        <i class="fas fa-clock text-purple-600 mr-3"></i>
+        Coming Soon
+      </h2>
+      <p class="text-gray-600 text-lg">Exciting movies releasing soon</p>
+    </div>
+
+    <!-- Horizontal Scrollable Upcoming Movies -->
+    <div class="relative">
+      <!-- Scroll Buttons -->
+      <button 
+        (click)="scrollMovies('left', 'upcoming')"
+        class="absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-3 hover:bg-gray-50 transition-colors"
+        [class.hidden]="!canScrollLeftUpcoming"
+      >
+        <i class="fas fa-chevron-left text-gray-600"></i>
+      </button>
+      
+      <button 
+        (click)="scrollMovies('right', 'upcoming')"
+        class="absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-white shadow-lg rounded-full p-3 hover:bg-gray-50 transition-colors"
+        [class.hidden]="!canScrollRightUpcoming"
+      >
+        <i class="fas fa-chevron-right text-gray-600"></i>
+      </button>
+
+      <!-- Upcoming Movies Container -->
+      <div 
+        #upcomingContainer
+        class="flex gap-4 overflow-x-auto scrollbar-hide pb-4 scroll-smooth"
+        (scroll)="onScroll('upcoming')"
+        (touchstart)="onTouchStart($event, 'upcoming')"
+        (touchend)="onTouchEnd($event, 'upcoming')"
+        style="scrollbar-width: none; -ms-overflow-style: none;"
+      >
+        <div 
+          *ngFor="let movie of filteredUpcomingMovies" 
+          (click)="bookMovie(movie, true)"
+          class="movie-card-compact group cursor-pointer transform hover:scale-105 transition-all duration-300 flex-shrink-0"
+        >
+          <div class="relative overflow-hidden rounded-lg">
+            <img 
+              [src]="movie.image" 
+              [alt]="movie.name" 
+              class="w-48 h-64 object-cover group-hover:scale-110 transition-transform duration-300"
+            />
+            <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-30 transition-all duration-300 flex items-center justify-center">
+              <i class="fas fa-calendar-plus text-white text-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></i>
+            </div>
+            <div class="absolute top-2 right-2 bg-yellow-500 text-white px-2 py-1 rounded-full text-xs font-bold shadow-lg">
+              SOON
+            </div>
+            <div class="absolute bottom-2 left-2 bg-black bg-opacity-70 text-white px-2 py-1 rounded text-xs">
+              <i class="fas fa-calendar text-blue-400 mr-1"></i>Soon
+            </div>
+          </div>
+          <div class="p-3">
+            <h3 class="text-sm font-semibold text-gray-800 mb-1 line-clamp-1 group-hover:text-purple-600 transition-colors">{{ movie.name }}</h3>
+            <p class="text-gray-600 text-xs mb-2 line-clamp-2">{{ movie.description }}</p>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center text-yellow-600 font-medium text-xs">
+                <i class="fas fa-calendar mr-1"></i>
+                <span>{{ movie.duration }}</span>
+              </div>
+              <button class="btn btn-secondary btn-xs group-hover:bg-gray-700 group-hover:text-white transition-colors">
+                <i class="fas fa-bell mr-1"></i>Notify
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="filteredUpcomingMovies.length === 0" class="text-center py-12">
+      <i class="fas fa-calendar text-6xl text-gray-300 mb-4"></i>
+      <h3 class="text-xl font-semibold text-gray-600 mb-2">No upcoming movies found</h3>
+      <p class="text-gray-500">Check back later for new releases</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-gray-800 text-white py-12">
+  <div class="container mx-auto px-4">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div>
+        <div class="flex items-center space-x-2 mb-4">
+          <div class="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+            <i class="fas fa-ticket-alt text-white"></i>
+          </div>
+          <span class="text-xl font-bold">BookYourShow</span>
+        </div>
+        <p class="text-gray-400">Your one-stop destination for movie bookings and entertainment.</p>
+      </div>
+      
+      <div>
+        <h4 class="text-lg font-semibold mb-4">Quick Links</h4>
+        <ul class="space-y-2">
+          <li><a href="/user/home" class="text-gray-400 hover:text-white transition-colors">Home</a></li>
+          <li><a href="#nowShowing" class="text-gray-400 hover:text-white transition-colors">Now Showing</a></li>
+          <li><a href="#comingSoon" class="text-gray-400 hover:text-white transition-colors">Coming Soon</a></li>
+          <li><a href="/user/mybookings" class="text-gray-400 hover:text-white transition-colors">My Bookings</a></li>
+        </ul>
+      </div>
+      
+      <div>
+        <h4 class="text-lg font-semibold mb-4">Support</h4>
+        <ul class="space-y-2">
+          <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Help Center</a></li>
+          <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Contact Us</a></li>
+          <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Terms of Service</a></li>
+          <li><a href="#" class="text-gray-400 hover:text-white transition-colors">Privacy Policy</a></li>
+        </ul>
+      </div>
+      
+      <div>
+        <h4 class="text-lg font-semibold mb-4">Follow Us</h4>
+        <div class="flex space-x-4">
+          <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-purple-600 transition-colors">
+            <i class="fab fa-facebook-f"></i>
+          </a>
+          <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-purple-600 transition-colors">
+            <i class="fab fa-twitter"></i>
+          </a>
+          <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-purple-600 transition-colors">
+            <i class="fab fa-instagram"></i>
+          </a>
+          <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-purple-600 transition-colors">
+            <i class="fab fa-youtube"></i>
+          </a>
+    </div>
+  </div>
+</div>
+    
+    <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+      <p class="text-gray-400">&copy; 2024 BookYourShow. All rights reserved.</p>
+    </div>
+  </div>
+</footer>
